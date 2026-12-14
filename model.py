@@ -269,6 +269,24 @@ def embed_episode_from_embeds(inputs_embeds, attention_mask):
     return episode_embeddings.cpu()
 
 
+def embed_episode_from_embeds_grad(inputs_embeds, attention_mask):
+    # same computation as embed_episode_from_embeds, but without torch.no_grad and without moving
+    # the result to the CPU, so gradients flow back to inputs_embeds (integrated_gradients)
+    B, E, L, H = inputs_embeds.shape
+    flat_embeds = inputs_embeds.reshape(B * E, L, H)
+    flat_mask = attention_mask.reshape(B * E, L)
+    out = model.transformer(
+        inputs_embeds=flat_embeds, attention_mask=flat_mask,
+        return_dict=True, output_hidden_states=False,
+    )
+    comment_embeddings = model.mean_pooling(out["last_hidden_state"], flat_mask)
+    comment_embeddings = comment_embeddings.reshape(B, E, H)
+    episode_embeddings = model.attn_fn(comment_embeddings, comment_embeddings, comment_embeddings)
+    episode_embeddings = episode_embeddings.max(dim=1).values
+    episode_embeddings = model.linear(episode_embeddings)
+    return episode_embeddings
+
+
 def embed_variants_doc_mean(input_ids, attention_mask, keep_lists):
     # dropped positions keep their place; word embedding replaced with the mean word embedding
     # of this document's own (unperturbed) content tokens. Needs embeddings, not ids, so LUAR

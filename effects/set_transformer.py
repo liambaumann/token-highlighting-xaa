@@ -61,7 +61,7 @@ CENTROIDS_FILE = os.path.join(config.CACHE_DIR, "centroids.pt")
 
 NGRAM_SIZES = [1]
 K = 1
-SIGNATURE_TYPES = [("score2", "score 2"), ("frequency", "frequency")]
+SIGNATURE_TYPES = [("score1", "score 1")]#[("score2", "score 2"), ("frequency", "frequency")]
 UNIT_VECTORS = ["learned", "background-delta"]
 WIDTHS = [16]
 

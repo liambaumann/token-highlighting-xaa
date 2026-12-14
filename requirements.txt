@@ -2,3 +2,4 @@ torch==2.13.0
 transformers==5.16.1
 einops==0.8.2
 scikit-learn==1.9.1
+captum==0.9.0
